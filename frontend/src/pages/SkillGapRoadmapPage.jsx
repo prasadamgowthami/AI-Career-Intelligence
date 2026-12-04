@@ -14,8 +14,8 @@ export default function SkillGapRoadmapPage() {
   const [roadmaps, setRoadmaps] = useState([])
   const [activeRoadmap, setActiveRoadmap] = useState(null)
 
-  const [targetRole, setTargetRole] = useState(user?.target_role || 'Generative AI Engineer')
-  const [experienceLevel, setExperienceLevel] = useState(user?.experience_level || 'Entry Level')
+  const [targetRole, setTargetRole] = useState('')
+  const [experienceLevel, setExperienceLevel] = useState('')
   const [resumeId, setResumeId] = useState('')
   const [skillGapId, setSkillGapId] = useState('')
   const [weeks, setWeeks] = useState(6)
@@ -35,8 +35,6 @@ export default function SkillGapRoadmapPage() {
         setResumes(rRes.data)
         setMatches(mRes.data)
         setRoadmaps(rmRes.data)
-        if (rRes.data[0]) setResumeId(String(rRes.data[0].id))
-        if (mRes.data[0]) setSkillGapId(String(mRes.data[0].id))
         if (rmRes.data[0]) setActiveRoadmap(rmRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load roadmap data.'), 'danger')
@@ -116,7 +114,9 @@ export default function SkillGapRoadmapPage() {
               className="form-select"
               value={experienceLevel}
               onChange={(e) => setExperienceLevel(e.target.value)}
+              required
             >
+              <option value="">-- Select Level --</option>
               <option value="Entry Level">Entry Level</option>
               <option value="Junior (1-2 yrs)">Junior (1-2 yrs)</option>
               <option value="Mid-Level (3-5 yrs)">Mid-Level (3-5 yrs)</option>
@@ -184,7 +184,7 @@ export default function SkillGapRoadmapPage() {
               <div>
                 <h4 className="fw-bold mb-0">{activeRoadmap.target_role} Roadmap</h4>
                 <small className="text-muted">
-                  Level: {activeRoadmap.experience_level} • Model: {activeRoadmap.model_used || 'LLM'}
+                  Level: {activeRoadmap.experience_level}
                 </small>
               </div>
               <div className="text-end" style={{ minWidth: 220 }}>

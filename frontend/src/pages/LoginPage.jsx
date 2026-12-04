@@ -82,7 +82,7 @@ export default function LoginPage() {
           </h3>
           <p className="text-muted small mb-0">
             {mode === 'login'
-              ? 'Access your AI resume reports, RAG workspace, and mock interviews'
+              ? 'Access your AI resume reports, document chat, and mock interviews'
               : 'Enter your registered email and choose a new password'}
           </p>
         </div>

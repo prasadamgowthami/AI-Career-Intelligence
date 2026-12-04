@@ -114,12 +114,11 @@ export default function DashboardPage() {
         <div className="alert alert-warning border-0 shadow-sm mb-0">
           <div className="fw-semibold mb-1">
             <i className="bi bi-key me-2" />
-            LLM API Credentials Required for Live AI Generation
+            AI Service Credentials Required
           </div>
           <div className="small">
-            Configure <code>HF_API_TOKEN</code> (Hugging Face) or <code>OPENAI_API_KEY</code> in{' '}
-            <code>backend/.env</code> to enable live AI Resume Analysis, JD Parsing, RAG Chat answers,
-            Mock Interviews, and LangGraph Multi-Agent Reports. Deterministic Resume-JD matching works immediately.
+            Configure your AI provider credentials in the backend environment to enable live Resume Analysis,
+            Job Description Parsing, Document Chat, Mock Interviews, and Career Reports.
           </div>
         </div>
       )}
@@ -279,7 +278,7 @@ export default function DashboardPage() {
               <div className="text-muted small">
                 No activities yet. Start with{' '}
                 <Link to="/resume-analyzer">Resume Analyzer</Link> or{' '}
-                <Link to="/rag-chat">RAG PDF Chatbot</Link>.
+                <Link to="/rag-chat">PDF Chatbot</Link>.
               </div>
             ) : (
               <div className="list-group list-group-flush">

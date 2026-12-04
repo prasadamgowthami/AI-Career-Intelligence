@@ -197,11 +197,6 @@ export default function JobAnalyzerPage() {
                     <strong>{selectedJob.experience_required || 'Not Specified'}</strong>
                   </div>
                 </div>
-                {selectedJob.model_used && (
-                  <span className="badge badge-purple-soft rounded-pill px-3 py-2">
-                    {selectedJob.model_used}
-                  </span>
-                )}
               </div>
 
               <div className="p-3 bg-light rounded-3">

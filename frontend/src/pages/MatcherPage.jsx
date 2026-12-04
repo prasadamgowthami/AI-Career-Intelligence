@@ -38,8 +38,6 @@ export default function MatcherPage() {
         setResumes(rRes.data)
         setJobs(jRes.data)
         setMatches(mRes.data)
-        if (rRes.data[0]) setSelectedResumeId(String(rRes.data[0].id))
-        if (jRes.data[0]) setSelectedJobId(String(jRes.data[0].id))
         if (mRes.data[0]) setActiveMatch(mRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load matching workspace.'), 'danger')

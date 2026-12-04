@@ -15,9 +15,9 @@ export default function MockInterviewPage() {
   const [activeInterview, setActiveInterview] = useState(null)
 
   const [form, setForm] = useState({
-    target_role: user?.target_role || 'Generative AI Engineer',
-    interview_type: 'technical',
-    difficulty: 'Intermediate',
+    target_role: '',
+    interview_type: '',
+    difficulty: '',
     total_questions: 5,
     resume_id: '',
     job_description_id: '',
@@ -133,7 +133,9 @@ export default function MockInterviewPage() {
                     className="form-select"
                     value={form.interview_type}
                     onChange={(e) => setForm((p) => ({ ...p, interview_type: e.target.value }))}
+                    required
                   >
+                    <option value="">-- Select Type --</option>
                     <option value="technical">Technical</option>
                     <option value="hr">HR</option>
                     <option value="behavioral">Behavioral</option>
@@ -146,7 +148,9 @@ export default function MockInterviewPage() {
                     className="form-select"
                     value={form.difficulty}
                     onChange={(e) => setForm((p) => ({ ...p, difficulty: e.target.value }))}
+                    required
                   >
+                    <option value="">-- Select Difficulty --</option>
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
                     <option value="Advanced">Advanced</option>

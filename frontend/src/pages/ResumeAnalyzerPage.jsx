@@ -268,7 +268,7 @@ export default function ResumeAnalyzerPage() {
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <div>
                       <h5 className="fw-bold mb-0">AI Resume Intelligence Report</h5>
-                      <small className="text-muted">Model: {latestReport.model_used || 'LLM'}</small>
+                      <small className="text-muted">Generated {new Date(latestReport.created_at).toLocaleDateString()}</small>
                     </div>
                     <div className="text-end">
                       <span className="badge badge-purple-soft fs-6 px-3 py-2 rounded-pill">

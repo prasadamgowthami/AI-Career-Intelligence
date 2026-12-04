@@ -14,8 +14,8 @@ export default function RegisterPage() {
     full_name: '',
     email: '',
     password: '',
-    target_role: 'Generative AI Engineer',
-    experience_level: 'Entry Level',
+    target_role: '',
+    experience_level: '',
   })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -111,7 +111,9 @@ export default function RegisterPage() {
                 className="form-select"
                 value={form.experience_level}
                 onChange={handleChange}
+                required
               >
+                <option value="">-- Select Experience Level --</option>
                 <option value="Entry Level">Entry Level</option>
                 <option value="Junior (1-2 yrs)">Junior (1-2 yrs)</option>
                 <option value="Mid-Level (3-5 yrs)">Mid-Level (3-5 yrs)</option>

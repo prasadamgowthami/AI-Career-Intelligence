@@ -27,8 +27,6 @@ export default function MultiAgentPage() {
         setResumes(rRes.data)
         setJobs(jRes.data)
         setReports(repRes.data)
-        if (rRes.data[0]) setResumeId(String(rRes.data[0].id))
-        if (jRes.data[0]) setJobId(String(jRes.data[0].id))
         if (repRes.data[0]) setActiveReport(repRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load Multi-Agent workspace.'), 'danger')
@@ -51,7 +49,7 @@ export default function MultiAgentPage() {
         resume_id: Number(resumeId),
         job_description_id: Number(jobId),
       })
-      showToast('LangGraph 5-Agent Workflow completed!', 'success')
+      showToast('5-Agent Career Workflow completed!', 'success')
       setReports((prev) => [res.data, ...prev])
       setActiveReport(res.data)
     } catch (err) {
@@ -61,7 +59,7 @@ export default function MultiAgentPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner text="Loading LangGraph Multi-Agent Orchestrator..." />
+  if (loading) return <LoadingSpinner text="Loading Multi-Agent Career Orchestrator..." />
 
   const rec = activeReport?.career_recommendation_output || {}
   const gap = activeReport?.skill_gap_agent_output || {}
@@ -70,10 +68,10 @@ export default function MultiAgentPage() {
   return (
     <div className="d-flex flex-column gap-4">
       <div>
-        <h3 className="fw-bold mb-1">LangGraph Multi-Agent Career Intelligence</h3>
+        <h3 className="fw-bold mb-1">Multi-Agent Career Intelligence</h3>
         <p className="text-muted mb-0">
-          Orchestrates 5 specialized AI agents (Resume Analyzer → JD Analyzer → Skill Gap Analyzer →
-          Interview Prep → Career Recommendation) passing shared state into a consolidated report.
+          Coordinates 5 specialized AI agents (Resume Analyzer → Job Analyzer → Skill Gap Analyzer →
+          Interview Prep → Career Recommendation) into one consolidated strategy report.
         </p>
       </div>
 
@@ -129,14 +127,14 @@ export default function MultiAgentPage() {
       {!activeReport ? (
         <div className="saas-card p-5 text-center text-muted">
           <i className="bi bi-diagram-3 fs-1 d-block mb-2 opacity-50" />
-          Select a resume and job description to execute the 5-agent LangGraph pipeline.
+          Select a resume and job description to execute the 5-agent career intelligence pipeline.
         </div>
       ) : (
         <>
           {/* Agent Pipeline Execution Trace */}
           <div className="saas-card p-4">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="fw-bold mb-0">LangGraph Execution Trace</h5>
+              <h5 className="fw-bold mb-0">Agent Execution Trace</h5>
               <span className="badge badge-purple-soft px-3 py-2 rounded-pill">
                 Verdict: {rec.readiness_verdict || 'Completed'}
               </span>
