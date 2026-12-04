@@ -69,7 +69,7 @@ class ResumeAnalysisResponse(BaseModel):
     summary: str
     strengths: list[str]
     weaknesses: list[str]
-    improvements: list[str]
+    improvements: list[Any]
     extracted_skills: list[str]
     education: list[str]
     projects: list[str]

@@ -3,6 +3,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import DashboardLayout from './layouts/DashboardLayout'
+import AiAssistantPage from './pages/AiAssistantPage'
 import DashboardPage from './pages/DashboardPage'
 import JobAnalyzerPage from './pages/JobAnalyzerPage'
 import LoginPage from './pages/LoginPage'
@@ -31,6 +32,7 @@ export default function App() {
                 <Route path="/matcher" element={<MatcherPage />} />
                 <Route path="/skill-gap" element={<SkillGapRoadmapPage />} />
                 <Route path="/rag-chat" element={<RagChatPage />} />
+                <Route path="/ai-assistant" element={<AiAssistantPage />} />
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
                 <Route path="/multi-agent" element={<MultiAgentPage />} />
               </Route>

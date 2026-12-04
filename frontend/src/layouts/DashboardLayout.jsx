@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/matcher', icon: 'bi-intersect', label: 'Resume-JD Matcher' },
   { to: '/skill-gap', icon: 'bi-bar-chart-steps', label: 'Skill Gap & Roadmap' },
   { to: '/rag-chat', icon: 'bi-chat-square-quote', label: 'PDF Chatbot' },
+  { to: '/ai-assistant', icon: 'bi-chat-heart', label: 'AI Assistant' },
   { to: '/mock-interview', icon: 'bi-mic', label: 'AI Mock Interview' },
   { to: '/multi-agent', icon: 'bi-diagram-3', label: 'Multi-Agent Report' },
 ]

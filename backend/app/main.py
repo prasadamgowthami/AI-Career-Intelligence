@@ -8,6 +8,7 @@ from app.config import get_settings
 from app.database import init_db
 from app.routers import (
     agents,
+    assistant,
     auth,
     dashboard,
     interviews,
@@ -75,6 +76,7 @@ def health_check():
 
 
 app.include_router(auth.router)
+app.include_router(assistant.router)
 app.include_router(dashboard.router)
 app.include_router(resumes.router)
 app.include_router(jobs.router)

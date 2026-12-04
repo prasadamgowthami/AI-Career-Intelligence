@@ -341,14 +341,37 @@ export default function ResumeAnalyzerPage() {
                   <div className="p-3 rounded-3" style={{ backgroundColor: '#f5f2ff' }}>
                     <h6 className="fw-bold mb-2" style={{ color: '#5835e8' }}>
                       <i className="bi bi-lightbulb me-2" />
-                      Actionable Improvements
+                      Actionable Improvements & Learning Resources
                     </h6>
                     <ul className="small mb-0 ps-3">
-                      {latestReport.improvements.map((imp, idx) => (
-                        <li key={idx} className="mb-1">
-                          {imp}
-                        </li>
-                      ))}
+                      {latestReport.improvements.map((imp, idx) => {
+                        if (typeof imp === 'string') {
+                          return (
+                            <li key={idx} className="mb-1">
+                              {imp}
+                            </li>
+                          )
+                        }
+                        return (
+                          <li key={idx} className="mb-2">
+                            <span>{imp.tip}</span>
+                            {imp.url && (
+                              <>
+                                {' '}
+                                <a
+                                  href={imp.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="fw-semibold text-decoration-none"
+                                  style={{ color: '#6c47ff' }}
+                                >
+                                  [{imp.resource_title || 'Learn More'} ↗]
+                                </a>
+                              </>
+                            )}
+                          </li>
+                        )
+                      })}
                     </ul>
                   </div>
                 </div>

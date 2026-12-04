@@ -19,16 +19,16 @@ def analyze_resume_with_llm(resume_text: str) -> dict[str, Any]:
 
     system_prompt = (
         "You are a Senior Technical Recruiter and AI Career Coach. "
-        "Analyze the candidate's resume objectively and thoroughly. "
+        "Analyze the candidate's resume concisely and objectively. Keep all text brief and scannable.\n"
         "Return a JSON object with these exact keys:\n"
-        "- summary (string: concise 2-3 sentence executive summary)\n"
+        "- summary (string: 1-2 short sentences, max 40 words)\n"
         "- technical_skills (array of strings)\n"
-        "- education (array of strings: degree, institution, year)\n"
-        "- projects (array of strings: project title + brief impact)\n"
-        "- strengths (array of 3-6 specific strengths)\n"
-        "- weaknesses (array of 3-5 concrete weaknesses or gaps)\n"
-        "- improvements (array of 4-6 actionable improvement suggestions)\n"
-        "- overall_quality_score (number from 0 to 100 based on clarity, impact metrics, technical depth, and structure)"
+        "- education (array of short strings: degree, institution, year)\n"
+        "- projects (array of short strings: project title + 1-line impact)\n"
+        "- strengths (array of 3 concise bullet strings, max 12 words each)\n"
+        "- weaknesses (array of 3 concise bullet strings, max 12 words each)\n"
+        "- improvements (array of 3-4 objects: {tip: 'short actionable tip (max 15 words)', resource_title: 'course/docs name', url: 'https://...'} using real reputable learning URLs like roadmap.sh, docs.python.org, fastapi.tiangolo.com, react.dev, docs.docker.com, developer.mozilla.org, freecodecamp.org)\n"
+        "- overall_quality_score (number from 0 to 100)"
     )
     user_prompt = (
         f"Pre-detected technical keywords: {deterministic_skills}\n\n"
@@ -46,6 +46,19 @@ def analyze_resume_with_llm(resume_text: str) -> dict[str, Any]:
     except (TypeError, ValueError):
         quality_score = 70.0
 
+    raw_improvements = result.get("improvements", [])
+    formatted_improvements: list[Any] = []
+    if isinstance(raw_improvements, list):
+        for item in raw_improvements:
+            if isinstance(item, dict):
+                tip = str(item.get("tip") or item.get("text") or "").strip()
+                url = str(item.get("url") or "").strip()
+                title = str(item.get("resource_title") or item.get("title") or "Learn More").strip()
+                if tip:
+                    formatted_improvements.append({"tip": tip, "resource_title": title, "url": url})
+            elif isinstance(item, str) and item.strip():
+                formatted_improvements.append(item.strip())
+
     return {
         "summary": str(result.get("summary") or "Resume analyzed successfully.").strip(),
         "extracted_skills": merged_skills,
@@ -53,7 +66,7 @@ def analyze_resume_with_llm(resume_text: str) -> dict[str, Any]:
         "projects": _as_str_list(result.get("projects")),
         "strengths": _as_str_list(result.get("strengths")),
         "weaknesses": _as_str_list(result.get("weaknesses")),
-        "improvements": _as_str_list(result.get("improvements")),
+        "improvements": formatted_improvements,
         "overall_quality_score": round(quality_score, 1),
         "model_used": model_used,
     }
