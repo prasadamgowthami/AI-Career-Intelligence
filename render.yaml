@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: ai-career-intelligence-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: starter
+    disk:
+      name: career-iq-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-career-intelligence-db
+          property: connectionString
+      - key: STORAGE_DIR
+        value: /var/data/storage
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: CHROMA_PERSIST_DIR
+        value: /var/data/chroma_db
+      - key: LLM_PROVIDER
+        value: huggingface
+      - key: HF_MODEL_ID
+        value: meta-llama/Llama-3.1-8B-Instruct
+      - key: HF_API_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: ai-career-intelligence-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+
+databases:
+  - name: ai-career-intelligence-db
+    plan: free
+    databaseName: ai_career_intelligence
+    user: career_iq_user
