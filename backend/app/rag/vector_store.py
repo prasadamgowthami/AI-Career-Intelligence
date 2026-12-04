@@ -194,17 +194,9 @@ class RAGPipelineService:
             }
 
         best_score = max(c["relevance_score"] for c in chunks)
-        relevant_chunks = [c for c in chunks if c["relevance_score"] >= 0.15]
-        if not relevant_chunks or best_score < 0.18:
-            return {
-                "answer": (
-                    "I could not find relevant information to answer your question in the uploaded PDF document(s). "
-                    "Try rephrasing your question or uploading a document that covers this topic."
-                ),
-                "found_in_documents": False,
-                "sources": chunks[:2],
-                "model_used": None,
-            }
+        relevant_chunks = [c for c in chunks if c["relevance_score"] >= 0.10]
+        if not relevant_chunks:
+            relevant_chunks = chunks[:2]
 
         context_blocks = []
         for idx, chunk in enumerate(relevant_chunks, start=1):
@@ -216,7 +208,8 @@ class RAGPipelineService:
 
         system_prompt = (
             "You are a precise Document QA Assistant for the AI Career Intelligence platform.\n"
-            "Answer the user's question using ONLY the provided document excerpts.\n"
+            "Understand the user's question even if it has typos, spelling mistakes, or casual phrasing.\n"
+            "Answer using ONLY the provided document excerpts.\n"
             "Rules:\n"
             "1. Cite sources inline as [Source 1], [Source 2], etc.\n"
             "2. If the provided excerpts do NOT contain enough information to answer the question, "

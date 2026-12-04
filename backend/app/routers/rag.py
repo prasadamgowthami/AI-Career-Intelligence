@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, or_
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -176,7 +176,13 @@ def get_chat_history(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    query = db.query(ChatHistory).filter(ChatHistory.user_id == current_user.id)
+    query = db.query(ChatHistory).filter(
+        ChatHistory.user_id == current_user.id,
+        or_(
+            ChatHistory.document_id.is_(None),
+            ChatHistory.document_id != "__general_assistant__",
+        ),
+    )
     if document_id:
         query = query.filter(ChatHistory.document_id == document_id)
     return query.order_by(asc(ChatHistory.created_at)).all()
@@ -187,5 +193,11 @@ def clear_chat_history(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    db.query(ChatHistory).filter(ChatHistory.user_id == current_user.id).delete()
+    db.query(ChatHistory).filter(
+        ChatHistory.user_id == current_user.id,
+        or_(
+            ChatHistory.document_id.is_(None),
+            ChatHistory.document_id != "__general_assistant__",
+        ),
+    ).delete(synchronize_session=False)
     db.commit()

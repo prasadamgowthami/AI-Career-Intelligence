@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import FloatingAiAssistant from '../components/FloatingAiAssistant'
 import { useAuth } from '../context/AuthContext'
 
 const NAV_ITEMS = [
@@ -138,6 +139,8 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <FloatingAiAssistant />
     </div>
   )
 }
