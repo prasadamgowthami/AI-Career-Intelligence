@@ -15,6 +15,7 @@ export default function MultiAgentPage() {
   const [jobId, setJobId] = useState('')
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -28,7 +29,6 @@ export default function MultiAgentPage() {
         setResumes(rRes.data)
         setJobs(jRes.data)
         setReports(repRes.data)
-        if (repRes.data[0]) setActiveReport(repRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load Multi-Agent workspace.'), 'danger')
       } finally {
@@ -77,6 +77,42 @@ export default function MultiAgentPage() {
       </div>
 
       <div className="saas-card p-4">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h6 className="fw-bold mb-0">Run 5-Agent Workflow</h6>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => setShowHistory((v) => !v)}
+          >
+            <i className="bi bi-clock-history me-1" />
+            History ({reports.length})
+          </button>
+        </div>
+        {showHistory && (
+          <div className="mb-3 p-3 rounded-3 bg-light border">
+            {reports.length === 0 ? (
+              <div className="text-muted small">No past workflow reports yet.</div>
+            ) : (
+              <div className="d-flex flex-wrap gap-2">
+                {reports.map((rep) => (
+                  <button
+                    key={rep.id}
+                    type="button"
+                    className={`btn btn-sm ${
+                      activeReport?.id === rep.id ? 'btn-primary' : 'btn-outline-primary'
+                    }`}
+                    onClick={() => {
+                      setActiveReport(rep)
+                      setShowHistory(false)
+                    }}
+                  >
+                    Report #{rep.id}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <form onSubmit={handleRunWorkflow} className="row g-3 align-items-end">
           <div className="col-md-5">
             <div className="d-flex justify-content-between align-items-center mb-1">

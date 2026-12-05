@@ -13,15 +13,13 @@ export default function ResumeAnalyzerPage() {
   const [uploading, setUploading] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState('')
+  const [showHistory, setShowHistory] = useState(false)
 
   const fetchResumes = async () => {
     setLoading(true)
     try {
       const res = await api.get('/resumes')
       setResumes(res.data)
-      if (res.data.length > 0 && !selectedResume) {
-        selectResume(res.data[0])
-      }
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to fetch resumes.'))
     } finally {
@@ -160,8 +158,19 @@ export default function ResumeAnalyzerPage() {
           </div>
 
           <div className="saas-card p-4">
-            <h6 className="fw-bold mb-3">Your Uploaded Resumes ({resumes.length})</h6>
-            {loading ? (
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <h6 className="fw-bold mb-0">Past Resumes</h6>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                onClick={() => setShowHistory((v) => !v)}
+              >
+                <i className="bi bi-clock-history me-1" />
+                History ({resumes.length})
+              </button>
+            </div>
+            {showHistory && (
+              loading ? (
               <LoadingSpinner size="sm" text="Loading resumes..." />
             ) : resumes.length === 0 ? (
               <p className="text-muted small mb-0">No resumes uploaded yet.</p>
@@ -198,6 +207,7 @@ export default function ResumeAnalyzerPage() {
                   </div>
                 ))}
               </div>
+            )
             )}
           </div>
         </div>

@@ -26,6 +26,7 @@ export default function MatcherPage() {
   const [activeMatch, setActiveMatch] = useState(null)
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -39,7 +40,6 @@ export default function MatcherPage() {
         setResumes(rRes.data)
         setJobs(jRes.data)
         setMatches(mRes.data)
-        if (mRes.data[0]) setActiveMatch(mRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load matching workspace.'), 'danger')
       } finally {
@@ -99,6 +99,42 @@ export default function MatcherPage() {
       </div>
 
       <div className="saas-card p-4">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h6 className="fw-bold mb-0">Compare Resume &amp; Job Description</h6>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => setShowHistory((v) => !v)}
+          >
+            <i className="bi bi-clock-history me-1" />
+            History ({matches.length})
+          </button>
+        </div>
+        {showHistory && (
+          <div className="mb-3 p-3 rounded-3 bg-light border">
+            {matches.length === 0 ? (
+              <div className="text-muted small">No past matches yet.</div>
+            ) : (
+              <div className="d-flex flex-wrap gap-2">
+                {matches.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`btn btn-sm ${
+                      activeMatch?.id === m.id ? 'btn-primary' : 'btn-outline-primary'
+                    }`}
+                    onClick={() => {
+                      setActiveMatch(m)
+                      setShowHistory(false)
+                    }}
+                  >
+                    Match #{m.id} ({Math.round(m.overall_score || 0)}%)
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <form onSubmit={handleCompare} className="row g-3 align-items-end">
           <div className="col-md-5">
             <div className="d-flex justify-content-between align-items-center mb-1">
