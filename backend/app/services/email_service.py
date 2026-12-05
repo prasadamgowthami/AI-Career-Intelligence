@@ -39,6 +39,31 @@ def send_otp_email(to_email: str, otp_code: str, purpose: str) -> bool:
         f"- CareerIQ AI"
     )
 
+    if settings.RESEND_API_KEY:
+        try:
+            import httpx
+
+            resp = httpx.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": settings.RESEND_FROM_EMAIL or "onboarding@resend.dev",
+                    "to": [to_email],
+                    "subject": subject,
+                    "text": body_text,
+                },
+                timeout=15.0,
+            )
+            resp.raise_for_status()
+            logger.info("Sent %s OTP email via Resend to %s", purpose, to_email)
+            return True
+        except Exception as exc:
+            logger.error("Failed to send %s OTP email via Resend to %s: %s", purpose, to_email, exc)
+            return False
+
     if not (settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD):
         logger.info(
             "SMTP not configured; OTP for %s (%s): %s",
