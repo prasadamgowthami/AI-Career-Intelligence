@@ -8,6 +8,55 @@ const QUICK_CHIPS = [
   'Explain REST APIs',
 ]
 
+function renderInlineMarkdown(text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={idx} className="px-1 rounded bg-light text-dark">
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    return part
+  })
+}
+
+function FormattedMessage({ text }) {
+  const lines = String(text || '').split('\n')
+  return (
+    <div className="d-flex flex-column gap-1">
+      {lines.map((line, i) => {
+        const trimmed = line.trim()
+        if (!trimmed) {
+          return <div key={i} style={{ height: 4 }} />
+        }
+        const headingMatch = trimmed.match(/^#{1,6}\s+(.*)$/)
+        if (headingMatch) {
+          return (
+            <div key={i} className="fw-bold mt-1">
+              {renderInlineMarkdown(headingMatch[1])}
+            </div>
+          )
+        }
+        const bulletMatch = trimmed.match(/^[*-]\s+(.*)$/)
+        if (bulletMatch) {
+          return (
+            <div key={i} className="d-flex gap-2 ps-1">
+              <span>•</span>
+              <span>{renderInlineMarkdown(bulletMatch[1])}</span>
+            </div>
+          )
+        }
+        return <div key={i}>{renderInlineMarkdown(trimmed)}</div>
+      })}
+    </div>
+  )
+}
+
 export default function FloatingAiAssistant() {
   const { showToast } = useToast()
   const [open, setOpen] = useState(false)
@@ -178,9 +227,9 @@ export default function FloatingAiAssistant() {
                     className={`p-2 px-3 shadow-sm ${
                       msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'
                     }`}
-                    style={{ maxWidth: '86%', whiteSpace: 'pre-wrap', fontSize: '0.84rem' }}
+                    style={{ maxWidth: '86%', fontSize: '0.84rem' }}
                   >
-                    {msg.message}
+                    {msg.role === 'user' ? msg.message : <FormattedMessage text={msg.message} />}
                   </div>
                 </div>
               ))
