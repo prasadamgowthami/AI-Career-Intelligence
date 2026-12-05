@@ -55,11 +55,15 @@ def send_otp_email(to_email: str, otp_code: str, purpose: str) -> bool:
     msg["To"] = to_email
     msg.set_content(body_text)
 
-    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
-        if settings.SMTP_USE_TLS:
-            server.starttls()
-        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        server.send_message(msg)
+    try:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
+            if settings.SMTP_USE_TLS:
+                server.starttls()
+            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            server.send_message(msg)
+    except (smtplib.SMTPException, OSError) as exc:
+        logger.error("Failed to send %s OTP email to %s: %s", purpose, to_email, exc)
+        return False
 
     logger.info("Sent %s OTP email to %s", purpose, to_email)
     return True
