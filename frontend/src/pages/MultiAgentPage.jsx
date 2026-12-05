@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useToast } from '../context/ToastContext'
 import api, { extractErrorMessage } from '../services/api'
+import ResumeUploadButton from '../components/ResumeUploadButton'
 
 export default function MultiAgentPage() {
   const { showToast } = useToast()
@@ -78,7 +79,15 @@ export default function MultiAgentPage() {
       <div className="saas-card p-4">
         <form onSubmit={handleRunWorkflow} className="row g-3 align-items-end">
           <div className="col-md-5">
-            <label className="form-label small fw-semibold">Candidate Resume</label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label className="form-label small fw-semibold mb-0">Candidate Resume</label>
+              <ResumeUploadButton
+                onUploaded={(newResume) => {
+                  setResumes((prev) => [newResume, ...prev])
+                  setResumeId(String(newResume.id))
+                }}
+              />
+            </div>
             <select
               className="form-select"
               value={resumeId}

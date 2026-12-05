@@ -4,6 +4,7 @@ import TargetRoleInput from '../components/TargetRoleInput'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import api, { extractErrorMessage } from '../services/api'
+import ResumeUploadButton from '../components/ResumeUploadButton'
 
 export default function SkillGapRoadmapPage() {
   const { user } = useAuth()
@@ -124,7 +125,15 @@ export default function SkillGapRoadmapPage() {
             </select>
           </div>
           <div className="col-md-2">
-            <label className="form-label small fw-semibold">Resume Context</label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label className="form-label small fw-semibold mb-0">Resume Context</label>
+              <ResumeUploadButton
+                onUploaded={(newResume) => {
+                  setResumes((prev) => [newResume, ...prev])
+                  setResumeId(String(newResume.id))
+                }}
+              />
+            </div>
             <select
               className="form-select"
               value={resumeId}

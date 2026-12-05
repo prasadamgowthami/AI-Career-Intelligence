@@ -14,6 +14,7 @@ import {
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useToast } from '../context/ToastContext'
 import api, { extractErrorMessage } from '../services/api'
+import ResumeUploadButton from '../components/ResumeUploadButton'
 
 export default function MatcherPage() {
   const { showToast } = useToast()
@@ -100,7 +101,15 @@ export default function MatcherPage() {
       <div className="saas-card p-4">
         <form onSubmit={handleCompare} className="row g-3 align-items-end">
           <div className="col-md-5">
-            <label className="form-label small fw-semibold">Select Resume</label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label className="form-label small fw-semibold mb-0">Select Resume</label>
+              <ResumeUploadButton
+                onUploaded={(newResume) => {
+                  setResumes((prev) => [newResume, ...prev])
+                  setSelectedResumeId(String(newResume.id))
+                }}
+              />
+            </div>
             <select
               className="form-select"
               value={selectedResumeId}
