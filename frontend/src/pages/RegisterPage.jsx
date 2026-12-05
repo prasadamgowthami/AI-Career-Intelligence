@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import TargetRoleInput from '../components/TargetRoleInput'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { extractErrorMessage } from '../services/api'
+import api, { extractErrorMessage } from '../services/api'
 
 export default function RegisterPage() {
   const { register } = useAuth()
@@ -17,6 +17,9 @@ export default function RegisterPage() {
     target_role: '',
     experience_level: '',
   })
+  const [step, setStep] = useState('details') // 'details' | 'otp'
+  const [otpCode, setOtpCode] = useState('')
+  const [devOtp, setDevOtp] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -24,12 +27,31 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
+  const handleSendOtp = async (e) => {
+    if (e) e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const res = await api.post('/auth/send-otp', {
+        email: form.email,
+        purpose: 'register',
+      })
+      setDevOtp(res.data?.dev_otp || '')
+      setStep('otp')
+      showToast(res.data?.message || 'Verification code sent to your email.', 'info')
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to send verification code.'))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     setSubmitting(true)
     try {
-      await register(form)
+      await register({ ...form, otp_code: otpCode.trim() })
       showToast('Account created! Welcome to CareerIQ AI.', 'success')
       navigate('/dashboard')
     } catch (err) {
@@ -66,7 +88,8 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+        {step === 'details' ? (
+          <form onSubmit={handleSendOtp}>
           <div className="mb-3">
             <label className="form-label fw-semibold small">Full Name</label>
             <input
@@ -144,13 +167,77 @@ export default function RegisterPage() {
             {submitting ? (
               <>
                 <span className="spinner-border spinner-border-sm me-2" />
-                Creating Account...
+                Sending Verification Code...
               </>
             ) : (
-              'Create Account & Launch Dashboard'
+              'Continue & Verify Email'
             )}
           </button>
         </form>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="alert alert-info py-2 small mb-3">
+              We sent a 6-digit verification code to <strong>{form.email}</strong>.
+              {devOtp && (
+                <div className="mt-1">
+                  <strong>Dev OTP:</strong> <code>{devOtp}</code>
+                </div>
+              )}
+            </div>
+
+            <div className="mb-4">
+              <label className="form-label fw-semibold small">6-Digit Verification Code</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                minLength={6}
+                className="form-control form-control-lg text-center fw-bold"
+                placeholder="000000"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-purple btn-lg w-100 mb-2"
+              disabled={submitting || otpCode.length !== 6}
+            >
+              {submitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" />
+                  Verifying & Creating Account...
+                </>
+              ) : (
+                'Verify & Create Account'
+              )}
+            </button>
+
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <button
+                type="button"
+                className="btn btn-link btn-sm text-decoration-none p-0"
+                onClick={() => {
+                  setError('')
+                  setOtpCode('')
+                  setStep('details')
+                }}
+              >
+                Edit Details
+              </button>
+              <button
+                type="button"
+                className="btn btn-link btn-sm text-decoration-none p-0"
+                disabled={submitting}
+                onClick={() => handleSendOtp()}
+              >
+                Resend Code
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="text-center small text-muted">
           Already have an account?{' '}

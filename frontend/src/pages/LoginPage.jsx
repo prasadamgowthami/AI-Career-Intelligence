@@ -10,8 +10,11 @@ export default function LoginPage() {
   const navigate = useNavigate()
 
   const [mode, setMode] = useState('login') // 'login' | 'forgot'
+  const [forgotStep, setForgotStep] = useState('email') // 'email' | 'otp'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [otpCode, setOtpCode] = useState('')
+  const [devOtp, setDevOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -33,6 +36,25 @@ export default function LoginPage() {
     }
   }
 
+  const handleSendResetOtp = async (e) => {
+    if (e) e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const res = await api.post('/auth/send-otp', {
+        email,
+        purpose: 'forgot_password',
+      })
+      setDevOtp(res.data?.dev_otp || '')
+      setForgotStep('otp')
+      showToast(res.data?.message || 'Reset code sent to your email.', 'info')
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Could not send reset code.'))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const handleResetPassword = async (e) => {
     e.preventDefault()
     setError('')
@@ -44,13 +66,17 @@ export default function LoginPage() {
     try {
       const res = await api.post('/auth/forgot-password', {
         email,
+        otp_code: otpCode.trim(),
         new_password: newPassword,
         confirm_password: confirmPassword,
       })
       showToast(res.data?.message || 'Password reset successfully!', 'success')
       setPassword('')
+      setOtpCode('')
+      setDevOtp('')
       setNewPassword('')
       setConfirmPassword('')
+      setForgotStep('email')
       setMode('login')
     } catch (err) {
       setError(extractErrorMessage(err, 'Could not reset password.'))
@@ -148,9 +174,9 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-        ) : (
-          <form onSubmit={handleResetPassword}>
-            <div className="mb-3">
+        ) : forgotStep === 'email' ? (
+          <form onSubmit={handleSendResetOtp}>
+            <div className="mb-4">
               <label className="form-label fw-semibold small">Registered Email</label>
               <input
                 type="email"
@@ -158,6 +184,47 @@ export default function LoginPage() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-purple btn-lg w-100 mb-2"
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" />
+                  Sending Reset Code...
+                </>
+              ) : (
+                'Send Reset Code'
+              )}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleResetPassword}>
+            <div className="alert alert-info py-2 small mb-3">
+              We sent a 6-digit reset code to <strong>{email}</strong>.
+              {devOtp && (
+                <div className="mt-1">
+                  <strong>Dev OTP:</strong> <code>{devOtp}</code>
+                </div>
+              )}
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold small">6-Digit Reset Code</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                minLength={6}
+                className="form-control text-center fw-bold"
+                placeholder="000000"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 required
               />
             </div>
@@ -175,7 +242,7 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="mb-4">
+            <div className="mb-3">
               <label className="form-label fw-semibold small">Confirm New Password</label>
               <input
                 type="password"
@@ -191,7 +258,7 @@ export default function LoginPage() {
             <button
               type="submit"
               className="btn btn-purple btn-lg w-100 mb-2"
-              disabled={submitting}
+              disabled={submitting || otpCode.length !== 6}
             >
               {submitting ? (
                 <>
@@ -199,9 +266,31 @@ export default function LoginPage() {
                   Resetting Password...
                 </>
               ) : (
-                'Update Password'
+                'Verify & Update Password'
               )}
             </button>
+
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <button
+                type="button"
+                className="btn btn-link btn-sm text-decoration-none p-0"
+                onClick={() => {
+                  setError('')
+                  setOtpCode('')
+                  setForgotStep('email')
+                }}
+              >
+                Change Email
+              </button>
+              <button
+                type="button"
+                className="btn btn-link btn-sm text-decoration-none p-0"
+                disabled={submitting}
+                onClick={() => handleSendResetOtp()}
+              >
+                Resend Code
+              </button>
+            </div>
 
             <button
               type="button"

@@ -1,14 +1,20 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 # -------------------- Auth --------------------
+class SendOTPRequest(BaseModel):
+    email: EmailStr
+    purpose: Literal["register", "forgot_password"]
+
+
 class UserRegister(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
+    otp_code: str = Field(min_length=6, max_length=6)
     target_role: str | None = Field(default="AI / Software Engineer", max_length=150)
     experience_level: str = Field(default="Entry Level", max_length=50)
 
@@ -20,6 +26,7 @@ class UserLogin(BaseModel):
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
+    otp_code: str = Field(min_length=6, max_length=6)
     new_password: str = Field(min_length=6, max_length=128)
     confirm_password: str = Field(min_length=6, max_length=128)
 
