@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import LoadingSpinner from '../components/LoadingSpinner'
 import TargetRoleInput from '../components/TargetRoleInput'
 import { useAuth } from '../context/AuthContext'
@@ -29,6 +29,60 @@ export default function MockInterviewPage() {
   const [loading, setLoading] = useState(true)
   const [starting, setStarting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const recognitionRef = useRef(null)
+
+  const speakQuestion = (text) => {
+    if (!window.speechSynthesis || !text) {
+      showToast('Voice output is not supported in this browser.', 'warning')
+      return
+    }
+    window.speechSynthesis.cancel()
+    if (speaking) {
+      setSpeaking(false)
+      return
+    }
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    window.speechSynthesis.speak(utterance)
+  }
+
+  const toggleListening = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) {
+      showToast('Voice input is not supported in this browser. Try Chrome or Edge.', 'warning')
+      return
+    }
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop()
+      setListening(false)
+      return
+    }
+    const recognition = new SpeechRecognition()
+    recognition.lang = 'en-US'
+    recognition.interimResults = false
+    recognition.continuous = true
+    recognition.onresult = (event) => {
+      let transcript = ''
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          transcript += event.results[i][0].transcript + ' '
+        }
+      }
+      if (transcript.trim()) {
+        setAnswerText((prev) => (prev ? `${prev.trim()} ${transcript.trim()}` : transcript.trim()))
+      }
+    }
+    recognition.onerror = () => setListening(false)
+    recognition.onend = () => setListening(false)
+    recognitionRef.current = recognition
+    recognition.start()
+    setListening(true)
+  }
 
   const loadWorkspace = async () => {
     setLoading(true)
@@ -41,7 +95,6 @@ export default function MockInterviewPage() {
       setResumes(rRes.data)
       setJobs(jRes.data)
       setInterviews(iRes.data)
-      if (iRes.data[0]) setActiveInterview(iRes.data[0])
     } catch (err) {
       showToast(extractErrorMessage(err, 'Failed to load interview workspace.'), 'danger')
     } finally {
@@ -224,11 +277,22 @@ export default function MockInterviewPage() {
           </div>
 
           <div className="saas-card p-4">
-            <h6 className="fw-bold mb-3">Interview History ({interviews.length})</h6>
-            {interviews.length === 0 ? (
-              <p className="text-muted small mb-0">No interviews started yet.</p>
-            ) : (
-              <div className="list-group list-group-flush">
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <h6 className="fw-bold mb-0">Past Sessions</h6>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                onClick={() => setShowHistory((v) => !v)}
+              >
+                <i className="bi bi-clock-history me-1" />
+                History ({interviews.length})
+              </button>
+            </div>
+            {showHistory && (
+              interviews.length === 0 ? (
+                <p className="text-muted small mb-0 mt-2">No interviews started yet.</p>
+              ) : (
+                <div className="list-group list-group-flush mt-2">
                 {interviews.map((iv) => (
                   <button
                     key={iv.id}
@@ -258,7 +322,8 @@ export default function MockInterviewPage() {
                     </div>
                   </button>
                 ))}
-              </div>
+                </div>
+              )
             )}
           </div>
         </div>
@@ -307,13 +372,35 @@ export default function MockInterviewPage() {
                       <div className="p-3 rounded-3 mb-3" style={{ backgroundColor: '#f5f2ff' }}>
                         <div className="d-flex justify-content-between align-items-center mb-1">
                           <span className="badge badge-purple-soft">{currentQuestion.topic}</span>
-                          <span className="small text-muted text-uppercase">{currentQuestion.type}</span>
+                          <div className="d-flex align-items-center gap-2">
+                            <button
+                              type="button"
+                              className={`btn btn-sm ${speaking ? 'btn-primary' : 'btn-outline-primary'} py-0 px-2`}
+                              onClick={() => speakQuestion(currentQuestion.question)}
+                              title="Read question aloud"
+                            >
+                              <i className={`bi ${speaking ? 'bi-volume-mute-fill' : 'bi-volume-up-fill'} me-1`} />
+                              {speaking ? 'Stop' : 'Listen'}
+                            </button>
+                            <span className="small text-muted text-uppercase">{currentQuestion.type}</span>
+                          </div>
                         </div>
                         <h5 className="fw-bold mt-2 mb-0">{currentQuestion.question}</h5>
                       </div>
 
                       <form onSubmit={handleSubmitAnswer}>
-                        <label className="form-label small fw-semibold">Your Answer</label>
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <label className="form-label small fw-semibold mb-0">Your Answer</label>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${listening ? 'btn-danger' : 'btn-outline-secondary'}`}
+                            onClick={toggleListening}
+                            title="Dictate answer with microphone"
+                          >
+                            <i className={`bi ${listening ? 'bi-mic-mute-fill' : 'bi-mic-fill'} me-1`} />
+                            {listening ? 'Stop Recording' : 'Voice Answer'}
+                          </button>
+                        </div>
                         <textarea
                           className="form-control mb-3"
                           rows={5}

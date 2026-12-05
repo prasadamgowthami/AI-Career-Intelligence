@@ -60,6 +60,7 @@ function FormattedMessage({ text }) {
 export default function FloatingAiAssistant() {
   const { showToast } = useToast()
   const [open, setOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -147,17 +148,18 @@ export default function FloatingAiAssistant() {
           style={{
             bottom: 88,
             right: 24,
-            width: 370,
+            width: expanded ? 560 : 370,
             maxWidth: 'calc(100vw - 32px)',
-            height: 490,
-            maxHeight: 'calc(100vh - 120px)',
+            height: expanded ? 660 : 490,
+            maxHeight: 'calc(100vh - 110px)',
             zIndex: 1060,
+            transition: 'width 0.2s ease, height 0.2s ease',
           }}
         >
           <div
             className="p-3 text-white d-flex justify-content-between align-items-center"
             style={{
-              background: 'linear-gradient(135deg, #0f2544 0%, #6c47ff 100%)',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%)',
               borderTopLeftRadius: 14,
               borderTopRightRadius: 14,
             }}
@@ -172,6 +174,15 @@ export default function FloatingAiAssistant() {
               </div>
             </div>
             <div className="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                className="btn btn-sm text-white-50 p-1"
+                onClick={() => setExpanded((v) => !v)}
+                title={expanded ? 'Shrink chat' : 'Enlarge chat'}
+                aria-label={expanded ? 'Shrink chat' : 'Enlarge chat'}
+              >
+                <i className={`bi ${expanded ? 'bi-arrows-angle-contract' : 'bi-arrows-angle-expand'}`} />
+              </button>
               {messages.length > 0 && (
                 <button
                   type="button"
@@ -193,7 +204,10 @@ export default function FloatingAiAssistant() {
             </div>
           </div>
 
-          <div className="flex-grow-1 p-3 overflow-y-auto d-flex flex-column gap-2 bg-light">
+          <div
+            className="flex-grow-1 p-3 overflow-y-auto d-flex flex-column gap-2"
+            style={{ background: 'linear-gradient(180deg, #f5f3ff 0%, #fdf2f8 100%)' }}
+          >
             {messages.length === 0 ? (
               <div className="text-center text-muted my-auto p-2">
                 <i className="bi bi-chat-heart fs-2 d-block mb-2" style={{ color: '#6c47ff' }} />
@@ -225,9 +239,16 @@ export default function FloatingAiAssistant() {
                 >
                   <div
                     className={`p-2 px-3 shadow-sm ${
-                      msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'
+                      msg.role === 'user' ? 'text-white' : 'bg-white text-dark border'
                     }`}
-                    style={{ maxWidth: '86%', fontSize: '0.84rem' }}
+                    style={{
+                      maxWidth: '86%',
+                      fontSize: '0.84rem',
+                      borderRadius: 14,
+                      ...(msg.role === 'user'
+                        ? { background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' }
+                        : { borderColor: '#e9d5ff' }),
+                    }}
                   >
                     {msg.role === 'user' ? msg.message : <FormattedMessage text={msg.message} />}
                   </div>

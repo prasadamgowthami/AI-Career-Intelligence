@@ -23,6 +23,8 @@ export default function SkillGapRoadmapPage() {
 
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [expandedWeek, setExpandedWeek] = useState(null)
 
   useEffect(() => {
     async function load() {
@@ -36,7 +38,6 @@ export default function SkillGapRoadmapPage() {
         setResumes(rRes.data)
         setMatches(mRes.data)
         setRoadmaps(rmRes.data)
-        if (rmRes.data[0]) setActiveRoadmap(rmRes.data[0])
       } catch (err) {
         showToast(extractErrorMessage(err, 'Failed to load roadmap data.'), 'danger')
       } finally {
@@ -99,7 +100,43 @@ export default function SkillGapRoadmapPage() {
       </div>
 
       <div className="saas-card p-4">
-        <h5 className="fw-bold mb-3">Generate Personalized Roadmap</h5>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h5 className="fw-bold mb-0">Generate Personalized Roadmap</h5>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => setShowHistory((v) => !v)}
+          >
+            <i className="bi bi-clock-history me-1" />
+            History ({roadmaps.length})
+          </button>
+        </div>
+        {showHistory && (
+          <div className="mb-3 p-3 rounded-3 bg-light border">
+            {roadmaps.length === 0 ? (
+              <div className="text-muted small">No saved roadmaps yet.</div>
+            ) : (
+              <div className="d-flex flex-wrap gap-2">
+                {roadmaps.map((rm) => (
+                  <button
+                    key={rm.id}
+                    type="button"
+                    className={`btn btn-sm ${
+                      activeRoadmap?.id === rm.id ? 'btn-primary' : 'btn-outline-primary'
+                    }`}
+                    onClick={() => {
+                      setActiveRoadmap(rm)
+                      setExpandedWeek(null)
+                      setShowHistory(false)
+                    }}
+                  >
+                    {rm.target_role} ({rm.progress_percentage}%)
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <form onSubmit={handleGenerate} className="row g-3">
           <div className="col-md-4">
             <label className="form-label small fw-semibold">Target Role</label>
@@ -243,26 +280,37 @@ export default function SkillGapRoadmapPage() {
 
           <div className="row g-4">
             <div className="col-lg-8">
-              <div className="d-flex flex-column gap-3">
-                {(activeRoadmap.weekly_goals || []).map((week) => (
-                  <div key={week.week} className="saas-card p-4">
-                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                      <h5 className="fw-bold mb-0">
+              <div className="d-flex flex-column gap-2">
+                {(activeRoadmap.weekly_goals || []).map((week) => {
+                  const isOpen = expandedWeek === week.week
+                  return (
+                  <div key={week.week} className="saas-card p-3">
+                    <button
+                      type="button"
+                      className="btn btn-link text-decoration-none text-dark w-100 p-0 d-flex flex-wrap justify-content-between align-items-center gap-2 text-start"
+                      onClick={() => setExpandedWeek(isOpen ? null : week.week)}
+                    >
+                      <h6 className="fw-bold mb-0">
                         <span className="badge badge-navy-soft me-2">Week {week.week}</span>
                         {week.title}
-                      </h5>
-                      <span className="badge badge-purple-soft">~{week.estimated_hours} hrs</span>
-                    </div>
-
-                    {week.focus_skills?.length > 0 && (
-                      <div className="mb-3">
-                        {week.focus_skills.map((sk) => (
-                          <span key={sk} className="badge bg-light text-dark border me-1">
-                            {sk}
-                          </span>
-                        ))}
+                      </h6>
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="badge badge-purple-soft">~{week.estimated_hours} hrs</span>
+                        <i className={`bi ${isOpen ? 'bi-chevron-up' : 'bi-chevron-down'} text-muted`} />
                       </div>
-                    )}
+                    </button>
+
+                    {isOpen && (
+                      <div className="mt-3 pt-3 border-top">
+                        {week.focus_skills?.length > 0 && (
+                          <div className="mb-3">
+                            {week.focus_skills.map((sk) => (
+                              <span key={sk} className="badge bg-light text-dark border me-1">
+                                {sk}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                     <div className="d-flex flex-column gap-2">
                       {(week.tasks || []).map((task) => {
@@ -295,8 +343,11 @@ export default function SkillGapRoadmapPage() {
                         )
                       })}
                     </div>
+                      </div>
+                    )}
                   </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
 
